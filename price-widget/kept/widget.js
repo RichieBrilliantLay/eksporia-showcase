@@ -1,7 +1,7 @@
-// Watchlist: the price and today's move of the 7 holdings in the Trade Journal, on a dark ticker board.
-const STOCKS = [["NVDA", "NVDA", "US stock"], ["BBCA", "BBCA.JK", "IDX"], ["BBRI", "BBRI.JK", "IDX"], ["ANTM", "ANTM.JK", "IDX"], ["DEWA", "DEWA.JK", "IDX"]];
+// Watchlist: the price and today's move of 5 holdings in the Trade Journal, on a dark ticker board.
+const STOCKS = [["NVDA", "NVDA", "US stock"], ["BBCA", "BBCA.JK", "IDX"], ["BBRI", "BBRI.JK", "IDX"]];
 const COINS = [["BTC", "bitcoin"], ["SOL", "solana"]];
-const ORDER = ["NVDA", "BTC", "SOL", "BBCA", "BBRI", "ANTM", "DEWA"];
+const ORDER = ["NVDA", "BTC", "SOL", "BBCA", "BBRI"], N = ORDER.length;
 const YAHOO = s => "https://query1.finance.yahoo.com/v8/finance/chart/" + s + "?range=1d&interval=1d";
 const GECKO = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana&vs_currencies=idr&include_24hr_change=true";
 
@@ -28,14 +28,12 @@ const move = (r, font = 15, o = {}) => HStack({ spacing: 4, ...o },
 const tag = (sym, font = 13) => chip(sym, font, { width: font > 13 ? 72 : 64, height: 28 });
 const again = side => Button({ action: "refresh" }, Icon("arrow-clockwise", { label: "Refresh", font: 17, weight: "semibold", color: "#FFFFFFB3", width: 32, height: 32, frameAlign: side }));
 
-// Rows: 1 line in large (ticker, price, move), 2 lines in medium (price over market).
-const row = (r, h, two) => { const font = two ? 13 : 15;
-  return HStack({ spacing: 12, height: h, maxWidth: "infinity" }, tag(r.sym, font),
-    two ? VStack({ align: "leading", spacing: 4, ...LEFT }, t(money(r), 13, "semibold", { monospacedDigit: true }), second(r.market === "Crypto" ? "Crypto \u00B7 24h" : r.market, 13))
-      : t(money(r), 15, "semibold", { monospacedDigit: true, ...LEFT }),
-    move(r, font)); };
-const list = (rows, h, two, title) => ZStack({ align: "topTrailing", ...FULL },
-  List({ id: "prices", spacing: 0 }, Header({ height: 32, padding: { trailing: 32 } }, t(title, 17, "semibold", { ...LEFT, minScale: 0.8 })), rows.map(r => row(r, h, two))),
+// Rows: ticker, price over market, move. 13 over 13 in medium, 15 over 15 in the larger sizes.
+const row = (r, h, font) => HStack({ spacing: 12, height: h, maxWidth: "infinity" }, tag(r.sym, font),
+  VStack({ align: "leading", spacing: font > 13 ? 6 : 4, ...LEFT }, t(money(r), font, "semibold", { monospacedDigit: true }), second(r.market === "Crypto" ? "Crypto \u00B7 24h" : r.market, font)),
+  move(r, font));
+const list = (rows, h, font, title) => ZStack({ align: "topTrailing", ...FULL },
+  List({ id: "prices", spacing: 0 }, Header({ height: 32, padding: { trailing: 32 } }, t(title, 17, "semibold", { ...LEFT, minScale: 0.8 })), rows.map(r => row(r, h, font))),
   again("trailing"));
 const avg = (rows, m) => { const v = rows.filter(r => r.market === m && r.pct != null); return v.length ? { pct: v.reduce((a, r) => a + r.pct, 0) / v.length } : { pct: null }; };
 const tiles = rows => HStack({ spacing: 8, maxWidth: "infinity" }, [["Crypto", "Crypto"], ["US", "US stock"], ["IDX", "IDX"]].map(([name, m]) =>
@@ -79,13 +77,14 @@ widget = {
         t(short(r), 28, "bold", { minScale: 0.6, contentTransition: "numericText", accentable: true, ...LEFT }),
         move(r, 15)))));
     const top0 = { ...col, padding: { horizontal: 4, bottom: 4 } };
-    if (f === "medium") return VStack(top0, list(rows, Math.floor((ctx.height - 68) / 2), true, "Watchlist"));
-    if (f === "large") return VStack(top0, list(rows, Math.floor((ctx.height - 68) / 7), false, rows.length + " prices"));
+    const fit = room => Math.min(56, Math.floor(room / N));
+    if (f === "medium") return VStack(top0, list(rows, Math.floor((ctx.height - 68) / 2), 13, "Watchlist"));
+    if (f === "large") return VStack(top0, list(rows, fit(ctx.height - 68), 15, rows.length + " prices"));
     if (f === "extraLarge") return VStack(col, hero(topMover(rows)), Spacer({ minLength: 16 }), tiles(rows), Spacer({ minLength: 16 }),
-      list(rows, Math.floor((ch - 32 - 62 - 32 - 74) / 7), false, rows.length + " prices"));
+      list(rows, fit(ch - 32 - 62 - 32 - 74), 15, rows.length + " prices"));
     return HStack({ ...col, align: "top", spacing: 32 },
       VStack({ align: "leading", spacing: 16, ...FULL }, hero(topMover(rows)), tiles(rows), Spacer({ minLength: 0 })),
-      VStack({ spacing: 0, ...FULL }, list(rows, Math.floor((ch - 32) / 7), false, rows.length + " prices")));
+      VStack({ spacing: 0, ...FULL }, list(rows, fit(ch - 32), 15, rows.length + " prices")));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
