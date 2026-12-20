@@ -1,0 +1,30 @@
+{
+ "skill": "73165ebf.14e49dd2",
+ "harness": "1.1",
+ "name": "Watchlist Prices",
+ "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, BBCA, BBRI, BTC, SOL (no ANTM or DEWA)",
+ "look": {
+  "level": 3,
+  "style": "Ticker board",
+  "idea": "Price and today's move of each holding",
+  "hero": "Each ticker's price with its move in green or red",
+  "archetype": "color-coded list",
+  "palette": "black board, orange ticker chips, green and red moves",
+  "type": "default, price 28"
+ },
+ "hosts": [
+  "query1.finance.yahoo.com",
+  "api.coingecko.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "poll",
+   "origin": "asked",
+   "words": "live price",
+   "minutes": 15
+  }
+ ]
+}
