@@ -1,8 +1,8 @@
 {
- "skill": "73165ebf.14e49dd2",
+ "skill": "73165ebf.233d98ad",
  "harness": "1.1",
  "name": "Watchlist Prices",
- "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, BBCA, BBRI, BTC, SOL (no ANTM or DEWA)",
+ "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, ANT (Anthropic), BBCA, BBRI, BTC, SOL (no ANTM or DEWA); show all prices in USD; add a graph of the day for each and switch between the stocks",
  "look": {
   "level": 3,
   "style": "Ticker board",
@@ -13,8 +13,9 @@
   "type": "default, price 28"
  },
  "hosts": [
-  "query1.finance.yahoo.com",
-  "api.coingecko.com"
+  "web.ifzq.gtimg.cn",
+  "api.coingecko.com",
+  "query1.finance.yahoo.com"
  ],
  "location": false,
  "settings": [],
