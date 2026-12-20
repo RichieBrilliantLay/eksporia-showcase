@@ -10,8 +10,7 @@ const quoteUrl = code => "https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?par
 const yahooUrl = code => "https://query1.finance.yahoo.com/v8/finance/chart/" + code + "?range=1d&interval=5m";
 const GECKO = "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,solana&vs_currencies=usd&include_24hr_change=true";
 const geckoChart = id => "https://api.coingecko.com/api/v3/coins/" + id + "/market_chart?vs_currency=usd&days=1";
-// All prices show in US dollars: IDX prices are converted with Yahoo's USD/IDR rate; their % move stays the move in rupiah.
-const FX = "IDR=X";
+// US stocks and crypto show in US dollars, IDX stocks in rupiah.
 
 // from parts.js, as it is
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
@@ -70,7 +69,7 @@ const stockQuote = (j, code) => {
   }
   return { price, prev };
 };
-// The day's prices as at most 48 points, divided by k (the USD/IDR rate for IDX).
+// The day's prices as at most 48 points.
 const thin = (a, k = 1) => { a = (a ?? []).filter(v => typeof v === "number" && v > 0); const n = 48, b = a.length <= n ? a : Array.from({ length: n }, (_, i) => a[Math.round(i * (a.length - 1) / (n - 1))]); return b.map(v => Number((v / k).toPrecision(6))); };
 const closes = j => j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;
 
@@ -81,17 +80,14 @@ widget = {
   async load(ctx) {
     const get = async (url, name) => { const r = await fetch(url); if (!r.ok) throw new Error("HTTP " + r.status + " for " + name + ": " + (await r.text()).slice(0, 200)); return r.json(); };
     const idxGet = code => get(yahooUrl(code), "IDX prices").catch(() => null);
-    const [coins, idx, fx, usBack, coinCharts, ...quotes] = await Promise.all([get(GECKO, "crypto prices"), Promise.all(IDX.map(s => idxGet(s[1]))), idxGet(FX), Promise.all(STOCKS.map(s => idxGet(s[3]))),
+    const [coins, idx, usBack, coinCharts, ...quotes] = await Promise.all([get(GECKO, "crypto prices"), Promise.all(IDX.map(s => idxGet(s[1]))), Promise.all(STOCKS.map(s => idxGet(s[3]))),
       Promise.all(COINS.map(c => get(geckoChart(c[1]), "crypto chart").catch(() => null))), ...STOCKS.map(s => get(quoteUrl(s[1]), "stock prices"))]);
-    const fxNow = fx?.chart?.result?.[0]?.meta?.regularMarketPrice;
-    if (fxNow > 1000) ctx.state.fx = fxNow;
-    const rate = ctx.state.fx;
-    const rows = [], old = sym => (ctx.state.rows ?? []).find(r => r.sym === sym && r.cur === "USD");
+    const rows = [], old = (sym, cur = "USD") => (ctx.state.rows ?? []).find(r => r.sym === sym && r.cur === cur);
     IDX.forEach(([sym], i) => {
       const m = idx[i]?.chart?.result?.[0]?.meta;
       const price = m?.regularMarketPrice, prev = m?.chartPreviousClose ?? m?.previousClose;
-      if (price > 0 && rate > 0) rows.push({ sym, market: "IDX", cur: "USD", price: price / rate, prev: prev > 0 ? prev / rate : null, pct: prev > 0 ? (price / prev - 1) * 100 : null, spark: thin(closes(idx[i]), rate) });
-      else if (old(sym)) rows.push(old(sym));
+      if (price > 0) rows.push({ sym, market: "IDX", cur: "IDR", price, prev: prev > 0 ? prev : null, pct: prev > 0 ? (price / prev - 1) * 100 : null, spark: thin(closes(idx[i])) });
+      else if (old(sym, "IDR")) rows.push(old(sym, "IDR"));
     });
     STOCKS.forEach((s, i) => {
       let { price, prev } = stockQuote(quotes[i], s[1]);

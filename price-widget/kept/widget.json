@@ -1,8 +1,8 @@
 {
- "skill": "73165ebf.b12166f7",
+ "skill": "73165ebf.233d98ad",
  "harness": "1.1",
  "name": "Watchlist Prices",
- "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, ANT (Anthropic), BBCA, BBRI, BTC, SOL (no ANTM or DEWA); show all prices in USD; add a graph of the day for each and switch between the stocks",
+ "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, ANT (Anthropic), BBCA, BBRI, BTC, SOL (no ANTM or DEWA); show prices in USD, but IDX stocks in IDR; add a graph of the day for each and switch between the stocks",
  "look": {
   "level": 3,
   "style": "Ticker board",
