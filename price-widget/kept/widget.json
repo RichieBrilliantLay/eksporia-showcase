@@ -1,16 +1,16 @@
 {
- "skill": "73165ebf.233d98ad",
+ "skill": "73165ebf.d26c8002",
  "harness": "1.1",
  "name": "Watchlist Prices",
  "prompt": "make like a stocks and crypto live price widget, for the holdings in my trade journal: NVDA, ANT (Anthropic), BBCA, BBRI, BTC, SOL (no ANTM or DEWA); show prices in USD, but IDX stocks in IDR; add a graph of the day for each and switch between the stocks",
  "look": {
   "level": 3,
-  "style": "Ticker board",
+  "style": "Mono quote",
   "idea": "Price and today's move of each holding",
-  "hero": "Each ticker's price with its move in green or red",
-  "archetype": "color-coded list",
-  "palette": "black board, orange ticker chips, green and red moves",
-  "type": "default, price 28"
+  "hero": "The shown ticker's price with its move and 1 thin day line",
+  "archetype": "chart",
+  "palette": "dark gray ground, light ink, only the move in green or red",
+  "type": "default, monospaced tickers, price 34"
  },
  "hosts": [
   "web.ifzq.gtimg.cn",
